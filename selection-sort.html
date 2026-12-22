@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Selection Sort | Design and Analysis of Algorithms</title>
+<style>
+:root{--bg:#0B0B0B;--bg2:#151515;--card:#1D1D1D;--y:#FFD400;--y2:#FACC15;--tx:#F5F5F5;--mu:#B8B8B8;--bd:#353535;--blue:#38BDF8;--pur:#A78BFA;--teal:#2DD4BF;--ok:#22C55E;--no:#EF4444}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:56px}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 system-ui,Segoe UI,sans-serif}
+nav{position:fixed;inset:0 auto 0 0;width:215px;background:var(--bg2);border-right:1px solid var(--bd);padding:20px 10px;overflow:auto}
+nav a{display:block;color:var(--mu);text-decoration:none;padding:8px 12px;border-left:3px solid transparent}
+nav a.on{color:var(--y);border-color:var(--y);background:var(--card)}
+main{margin-left:215px;padding:0 24px;max-width:1150px}
+section{padding:40px 0;border-bottom:1px solid var(--bd)}
+h1{font-size:clamp(2.6rem,7vw,4.6rem);line-height:1.05;margin:0;color:var(--y)}
+h2{border-left:6px solid var(--y);padding-left:12px}h3{color:var(--y2);margin-top:28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.card,details{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;box-shadow:0 4px 14px #0008}
+details{margin:8px 0}summary{cursor:pointer;font-weight:600;color:var(--y2)}
+.step b{display:block;color:var(--y)}.step{cursor:pointer;text-align:left;color:var(--tx);font:inherit}.step.on{border-color:var(--y);background:#29240a}
+button,input{font:inherit;border-radius:8px;border:1px solid var(--bd);padding:8px 14px;background:var(--card);color:var(--tx)}
+button{cursor:pointer}button:hover,button.on{border-color:var(--y);color:var(--y)}
+:focus-visible{outline:2px solid var(--blue)}
+pre{background:#000;border:1px solid var(--bd);border-radius:10px;padding:14px;overflow:auto;font-size:14px}
+.k{color:var(--pur)}.f{color:var(--blue)}.c{color:var(--mu)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--bd);padding:7px 10px;text-align:left}th{color:var(--y)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:190px;margin:14px 0}
+.bar{flex:1;background:var(--bd);text-align:center;border-radius:6px 6px 0 0;transition:.3s;min-width:0}
+.bar.s{background:#15803d}.bar.m{background:var(--y);color:#000}.bar.j{background:var(--blue);color:#000}
+.flow{text-align:center}.flow div{display:inline-block;border:2px solid var(--teal);border-radius:8px;padding:6px 14px;max-width:100%}.flow p{margin:2px;color:var(--y)}
+[data-t]{border-bottom:1px dotted var(--y);position:relative;cursor:help}
+[data-t]:hover:after,[data-t]:focus:after{content:attr(data-t);position:absolute;left:0;top:1.6em;width:220px;background:#000;border:1px solid var(--y);padding:8px;border-radius:8px;z-index:3;font-size:13px}
+label{display:block;padding:4px}.good{color:var(--ok)}.bad{color:var(--no)}
+.flash{min-height:100px;text-align:left}
+@media(max-width:800px){nav{position:sticky;top:0;width:auto;display:flex;padding:6px;z-index:5;border:0}nav a{white-space:nowrap}main{margin:0;padding:0 14px}html{scroll-padding-top:56px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+#bar{position:fixed;right:12px;bottom:12px;z-index:9;display:flex;gap:6px;align-items:center}
+.vid nav,.vid .off,.vid.clean #bar{display:none}.vid{font-size:21px}
+.vid main{margin:0 auto;max-width:1150px;padding:0 32px 70px}.vid section{border:0;padding:24px 0;min-height:85vh}
+.vid pre{font-size:18px}.vid h1{font-size:5rem}
+</style></head><body>
+<nav aria-label="Lesson sections"><a href="#overview">Overview</a><a href="#framework">Learning Framework</a><a href="#concept">Concept Explanation</a><a href="#example">Worked Example</a><a href="#practical">Practical Activity</a><a href="#industry">Industry Connection</a><a href="#assess">Assessment</a><a href="#revision">Quick Revision</a></nav>
+<main>
+<section id="overview">
+
+<h1>Selection Sort</h1>
+<p>Find the smallest card in your hand, move it to the front, and repeat with the rest. That idea is Selection Sort. In this lesson you will trace it, code it and analyse its cost.</p>
+<div class="bars" aria-hidden="true" id="hero"></div>
+<div class="card"><b>Learning objectives</b><ul><li>Explain how Selection Sort works and why it is correct.</li><li>Trace it pass by pass and implement it.</li><li>Derive its time and space complexity.</li><li>Compare it with Bubble Sort and Insertion Sort.</li></ul></div>
+</section>
+
+<section id="framework"><h2>Our 5-Step Learning Method</h2>
+<progress id="prog" max="5" value="0" style="width:100%;accent-color:#FFD400"></progress><p id="stage">Stage: not started</p>
+<div class="grid" id="steps"></div></section>
+
+<section id="concept"><h2>1. Understand the Concept</h2>
+<p><b>Sorting</b> arranges data in a defined order, which makes searching, reporting and finding duplicates easier. <b>Selection Sort</b> is a <span tabindex="0" data-t="Solving a problem directly from its definition, without clever shortcuts.">brute-force</span>, comparison-based, <span tabindex="0" data-t="Uses only a constant amount of extra memory.">in-place</span> algorithm. It splits the array into a sorted left part and an unsorted right part. Each pass selects the minimum of the unsorted part and swaps it into the first unsorted position.</p>
+<div class="grid">
+<details><summary>Pass</summary>One scan of the unsorted part. n elements need n−1 passes, because the last element is then already in place.</details>
+<details><summary>Minimum index</summary><code>min</code> remembers where the smallest value found so far is.</details>
+<details><summary>Swap</summary>Exchange of two elements. At most one per pass.</details>
+<details><summary>Stability</summary>A stable sort keeps equal keys in their original order. Selection Sort is <b>not stable</b>: in [4a, 4b, 1], swapping 4a with 1 gives [1, 4b, 4a].</details></div>
+<h3>Algorithm</h3>
+<pre>SelectionSort(A[0..n−1])
+  for i ← 0 to n−2 do
+    min ← i
+    for j ← i+1 to n−1 do
+      if A[j] &lt; A[min] then min ← j
+    if min ≠ i then swap A[i], A[min]</pre>
+<h3>Flowchart</h3>
+<div class="flow"><div>Start: i = 0</div><p>↓</p><div>i &lt; n−1? If no, stop</div><p>↓ yes</p><div>min = i; scan j = i+1 … n−1, updating min</div><p>↓</p><div>Swap A[i] and A[min] if different</div><p>↓</p><div>i = i+1, return to the test</div></div>
+<h3>Why it is correct (loop invariant)</h3>
+<p>Before pass i, A[0..i−1] holds the i smallest elements in sorted order. It is true at the start (empty part). Each pass appends the smallest remaining element, so it stays true. At the end, n−1 elements are in place, so the whole array is sorted.</p>
+<h3>Complexity analysis</h3>
+<p>The basic operation is the comparison <code>A[j] &lt; A[min]</code>.</p>
+<pre>C(n) = (n−1) + (n−2) + … + 1 = n(n−1)/2 ∈ Θ(n²)
+Recurrence view: T(n) = T(n−1) + (n−1), T(1) = 0</pre>
+<div class="tw"><table><tr><th>Case</th><th>Comparisons</th><th>Swaps (with min≠i check)</th><th>Time</th></tr><tr><td>Best (sorted)</td><td>n(n−1)/2</td><td>0</td><td>Θ(n²)</td></tr><tr><td>Average</td><td>n(n−1)/2</td><td>at most n−1</td><td>Θ(n²)</td></tr><tr><td>Worst</td><td>n(n−1)/2</td><td>at most n−1</td><td>Θ(n²)</td></tr></table></div>
+<p>Auxiliary space is O(1). The algorithm is not <span tabindex="0" data-t="An adaptive sort runs faster on input that is already nearly sorted.">adaptive</span>: it cannot know an element is the minimum without scanning everything.</p>
+<div class="grid"><div class="card" style="border-color:var(--teal)"><b>Advantages</b><br>Simple; in-place; few swaps (useful when writes are costly).</div><div class="card" style="border-color:var(--pur)"><b>Limitations</b><br>Quadratic time; unstable; no benefit from sorted input.</div></div>
+<h3>Variants</h3><p><b>Stable selection sort</b> shifts elements instead of swapping (more writes). <b>Double-ended selection sort</b> places both minimum and maximum in each pass (still Θ(n²)). <b>Heap sort</b> improves the selection step using a heap, giving Θ(n log n).</p>
+<h3>Comparison</h3><div class="tw"><table id="cmp"><tr><th>Sort</th><th>Best</th><th>Worst</th><th>Stable</th><th>Swaps or moves</th></tr><tr><td>Selection</td><td>Θ(n²)</td><td>Θ(n²)</td><td>No</td><td>O(n) swaps</td></tr><tr><td>Bubble (early exit)</td><td>Θ(n)</td><td>Θ(n²)</td><td>Yes</td><td>O(n²) swaps</td></tr><tr><td>Insertion</td><td>Θ(n)</td><td>Θ(n²)</td><td>Yes</td><td>O(n²) shifts</td></tr></table></div>
+</section>
+
+<section id="example"><h2>2. Work Through an Example</h2>
+<p>Sort [64, 25, 12, 22, 11]. Predict each swap before pressing Next. Yellow is the current minimum, blue is being examined, green is sorted.</p>
+<div class="card"><label for="in">Your own values (2–10 whole numbers, 0–999)</label><input id="in" value="64,25,12,22,11"> <button id="load">Load</button>
+<div class="bars" id="bars"></div><p id="msg" aria-live="polite"></p>
+<button id="prev">Back</button> <button id="next">Next</button> <button id="play">Play</button> <button id="reset">Reset</button></div>
+<div class="tw"><table><tr><th>Pass</th><th>Minimum</th><th>Array after pass</th></tr><tr><td>1</td><td>11</td><td>11 25 12 22 64</td></tr><tr><td>2</td><td>12</td><td>11 12 25 22 64</td></tr><tr><td>3</td><td>22</td><td>11 12 22 25 64</td></tr><tr><td>4</td><td>25 (no swap)</td><td>11 12 22 25 64</td></tr></table></div>
+<p>Total: 4+3+2+1 = 10 comparisons = 5×4/2, and 3 swaps.</p></section>
+
+<section id="practical"><h2>3. Perform a Practical Activity</h2>
+<p><b>Objective:</b> implement Selection Sort and measure comparisons and swaps. <b>Tools:</b> Python 3 or a C compiler, and any editor.</p>
+<ol><li>Save the code as <code>sel.py</code> or <code>sel.c</code>.</li><li>Run <code>python sel.py</code>, or <code>gcc sel.c -o sel</code> then <code>./sel</code>.</li><li>Try sorted, reversed and random inputs, and record the counts.</li></ol>
+<button class="tab on" data-p="py">Python</button> <button class="tab" data-p="cc">C</button> <button id="copy">Copy code</button>
+<pre id="py"><span class="k">def</span> <span class="f">selection_sort</span>(a):
+    comps = swaps = 0
+    <span class="k">for</span> i <span class="k">in</span> range(len(a) - 1):
+        m = i
+        <span class="k">for</span> j <span class="k">in</span> range(i + 1, len(a)):
+            comps += 1
+            <span class="k">if</span> a[j] &lt; a[m]:
+                m = j
+        <span class="k">if</span> m != i:
+            a[i], a[m] = a[m], a[i]
+            swaps += 1
+    <span class="k">return</span> a, comps, swaps
+
+print(selection_sort([64, 25, 12, 22, 11]))</pre>
+<pre id="cc" hidden><span class="k">#include</span> &lt;stdio.h&gt;
+<span class="k">int</span> <span class="f">main</span>(<span class="k">void</span>) {
+    <span class="k">int</span> a[] = {64, 25, 12, 22, 11}, n = 5;
+    <span class="k">for</span> (<span class="k">int</span> i = 0; i &lt; n - 1; i++) {
+        <span class="k">int</span> m = i;
+        <span class="k">for</span> (<span class="k">int</span> j = i + 1; j &lt; n; j++)
+            <span class="k">if</span> (a[j] &lt; a[m]) m = j;
+        <span class="k">if</span> (m != i) { <span class="k">int</span> t = a[i]; a[i] = a[m]; a[m] = t; }
+    }
+    <span class="k">for</span> (<span class="k">int</span> i = 0; i &lt; n; i++) printf("%d ", a[i]);
+}</pre>
+<p><b>Expected output:</b> Python prints <code>([11, 12, 22, 25, 64], 10, 3)</code>; C prints <code>11 12 22 25 64</code>.</p>
+<div class="card"><b>Browser simulation</b> (does not run your Python or C): <button id="exp">Compare sorted, reversed and shuffled, n = 8</button><p id="expout"></p></div>
+<p><b>Independent challenge:</b> add the two counters to the C program and check the count for n = 100. You should get 4950 comparisons.</p></section>
+
+<section id="industry"><h2>4. Connect It to Industry</h2>
+<p>Production libraries generally use faster sorts, so Selection Sort is mainly a foundation and a niche tool.</p>
+<div class="grid"><div class="card"><b style="color:var(--blue)">Embedded systems</b><br>For very small datasets, its tiny code and O(1) memory can be enough. Few swaps help when writes are expensive, as in some non-volatile memory.</div>
+<div class="card"><b style="color:var(--pur)">Top-k selection</b><br>Stopping after k passes gives the k smallest items in O(nk), practical when k is small.</div>
+<div class="card"><b style="color:var(--teal)">Heap-based systems</b><br>The “repeatedly take the minimum” idea, made efficient by heaps, underlies heap sort and priority queues used in schedulers.</div></div>
+<p><b>Skills:</b> complexity analysis, loop invariants, debugging and choosing algorithms to fit constraints. <b>Related roles:</b> software developer, embedded engineer, systems programmer.</p></section>
+
+<section id="assess"><h2>5. Assess Your Understanding</h2>
+<h3>A. Multiple choice</h3><form id="quiz"></form>
+<button id="sub">Submit answers</button> <button id="retry">Retry</button><div id="score" class="card" hidden aria-live="polite"></div>
+<h3>B. Application-based</h3>
+<p>1. A device sorts 20 records in memory where every write is costly. Would you choose Selection or Bubble Sort?</p><details><summary>Model answer</summary>Selection Sort: at most 19 swaps, while Bubble Sort may need 190. The extra comparisons matter little for 20 records.</details>
+<p>2. Students are already listed by name. Sorting by marks with Selection Sort must keep names alphabetical within equal marks. Is it safe?</p><details><summary>Model answer</summary>No. Long-distance swaps can reorder equal keys. Use a stable sort such as Insertion Sort, or compare (marks, name) as the key.</details>
+<h3>C. Practical challenge</h3><p>Sort [29, 10, 14, 37, 13] in <b>descending</b> order and print the number of swaps. Expected: [37, 29, 14, 13, 10], 3 swaps.</p>
+<details><summary>Hint</summary>Select the maximum in each pass. Only one comparison changes.</details>
+<details><summary>Model solution</summary><pre>a, s = [29,10,14,37,13], 0
+for i in range(len(a)-1):
+    m = i
+    for j in range(i+1, len(a)):
+        if a[j] > a[m]: m = j
+    if m != i:
+        a[i], a[m] = a[m], a[i]; s += 1
+print(a, s)</pre></details></section>
+
+<section id="revision"><h2>Quick Revision</h2>
+<ol><li>Select the minimum, swap it to the front of the unsorted part.</li><li>n−1 passes.</li><li>Always n(n−1)/2 comparisons: Θ(n²).</li><li>At most n−1 swaps and O(1) extra space.</li><li>In-place, but not stable and not adaptive.</li></ol>
+<p>Flashcards: select a card to flip it. The comparison table is in <a href="#cmp" style="color:var(--y)">Concept Explanation</a>.</p><div class="grid" id="cards"></div>
+<details><summary>Common mistakes and misconceptions</summary><ul><li>Swapping every time a smaller value is found, instead of once after the scan.</li><li>Comparing with A[i] rather than A[min] in the inner loop.</li><li>Believing sorted input gives O(n) time.</li><li>Confusing it with Insertion Sort, which inserts the next item into the sorted part.</li></ul></details></section>
+
+<section id="done"><h2>Lesson Complete</h2><p>You have learned how Selection Sort works, why it is correct, what it costs and when its few swaps are useful.</p><ul><li>Finish the Python or C practical and the descending-order challenge.</li><li>Submit the MCQ assessment and revise any highlighted topics.</li></ul><p><b>Suggested next lesson:</b> Insertion Sort, and why it can finish in linear time.</p></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const draw=(el,a,c=()=>'')=>el.innerHTML=a.map((v,i)=>`<div class="bar ${c(i)}" style="height:${15+85*v/Math.max(...a,1)}%">${v}</div>`).join('');
+draw($('#hero'),[11,12,22,25,64,34,48],i=>i<4?'s':i==5?'m':'');
+const ids=['concept','example','practical','industry','assess'];
+['Understand the Concept','Work Through an Example','Perform a Practical Activity','Connect It to Industry','Assess Your Understanding'].forEach((t,i)=>{const b=document.createElement('button');b.className='card step';b.innerHTML=`<b>${['📘','🧩','🛠️','🏭','✅'][i]} ${i+1}</b>${t}`;b.onclick=()=>$('#'+ids[i]).scrollIntoView();$('#steps').append(b)});
+function spy(){let cur=window.V||'overview';if(!window.V)$$('section').forEach(s=>{if(s.getBoundingClientRect().top<150)cur=s.id});
+$$('nav a').forEach(a=>a.classList.toggle('on',a.hash=='#'+cur));
+const n=cur=='revision'||cur=='done'?5:ids.indexOf(cur)+1;$('#prog').value=n;$('#stage').textContent=n?`Current stage: ${n} of 5`:'Stage: not started';
+$$('.step').forEach((b,i)=>b.classList.toggle('on',i==n-1))}
+addEventListener('scroll',spy);spy();
+let F,k=0,timer;
+function frames(x){const a=[...x],f=[];let c=0,s=0;const add=(t,i,m,j)=>f.push({a:[...a],t:`${t} Comparisons: ${c}, swaps: ${s}.`,i,m,j});
+add('Start.',0);for(let i=0;i<a.length-1;i++){let m=i;add(`Pass ${i+1}: assume ${a[i]} is the minimum.`,i,m);
+for(let j=i+1;j<a.length;j++){c++;const q=a[j],o=a[m];if(q<o)m=j;add(q<o?`${q} < ${o}: new minimum.`:`${q} is not smaller than ${o}.`,i,m,j)}
+if(m!=i){[a[i],a[m]]=[a[m],a[i]];s++;add(`Swap ${a[m]} and ${a[i]}.`,i+1)}else add(`${a[i]} is already in place.`,i+1)}
+add('Sorted.',a.length);return f}
+function show(){const f=F[k];draw($('#bars'),f.a,i=>i<f.i?'s':i===f.m?'m':i===f.j?'j':'');$('#msg').textContent=`Step ${k+1}/${F.length}. ${f.t}`}
+function stop(){clearInterval(timer);timer=0;$('#play').textContent='Play'}
+function load(){stop();const p=$('#in').value.split(',').map(v=>v.trim());if(p.length<2||p.length>10||!p.every(v=>/^\d{1,3}$/.test(v))){$('#msg').textContent='Enter 2–10 whole numbers from 0 to 999, separated by commas.';return}F=frames(p.map(Number));k=0;show()}
+const move=d=>{k=Math.max(0,Math.min(F.length-1,k+d));show()};
+$('#load').onclick=load;$('#next').onclick=()=>{stop();move(1)};$('#prev').onclick=()=>{stop();move(-1)};$('#reset').onclick=()=>{stop();k=0;show()};
+$('#play').onclick=()=>{if(timer)return stop();if(k==F.length-1)k=0;$('#play').textContent='Pause';timer=setInterval(()=>{move(1);if(k==F.length-1)stop()},700)};load();
+$$('.tab').forEach(b=>b.onclick=()=>{$$('.tab').forEach(t=>t.classList.toggle('on',t==b));$('#py').hidden=b.dataset.p!='py';$('#cc').hidden=b.dataset.p!='cc'});
+$('#copy').onclick=async e=>{const el=$('#py').hidden?$('#cc'):$('#py');try{await navigator.clipboard.writeText(el.textContent);e.target.textContent='Copied'}catch{getSelection().selectAllChildren(el);e.target.textContent='Selected: press Ctrl+C'}setTimeout(()=>e.target.textContent='Copy code',2000)};
+$('#exp').onclick=()=>{const s=[1,2,3,4,5,6,7,8];$('#expout').innerHTML=[['Sorted',s],['Reversed',[...s].reverse()],['Shuffled',[...s].sort(()=>Math.random()-.5)]].map(([n,a])=>`${n} [${a}]: ${frames(a).at(-1).t.slice(8)}`).join('<br>')};
+/* question, options, correct index, explanation, revision topic */
+const Q=[
+['How many comparisons are made for n = 6?',['6','15','30','36'],1,'6×5/2 = 15.','Comparison count'],
+['What is the maximum number of swaps for n elements?',['n−1','n','n(n−1)/2','log n'],0,'At most one swap in each of n−1 passes.','Swaps and passes'],
+['Best-case time complexity is:',['O(1)','Θ(n)','Θ(n log n)','Θ(n²)'],3,'The full scan happens even on sorted input.','Best-case analysis'],
+['Which statement is true?',['Stable and in-place','Stable, needs O(n) space','In-place but not stable','Adaptive and stable'],2,'Swaps can reorder equal keys; extra space is O(1).','Stability and space'],
+['After one pass on [29, 10, 14, 37, 13], the array is:',['[10, 29, 14, 37, 13]','[10, 14, 13, 29, 37]','[13, 10, 14, 29, 37]','[10, 13, 14, 29, 37]'],0,'Only 29 and the minimum, 10, are swapped.','Tracing a pass']];
+$('#quiz').innerHTML=Q.map((q,i)=>`<fieldset class="card"><legend>Q${i+1}</legend>${q[0]}${q[1].map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${o}</label>`).join('')}<p id="f${i}"></p></fieldset>`).join('');
+$('#sub').onclick=()=>{const s=$('#score');s.hidden=false;const ans=Q.map((q,i)=>$(`[name=q${i}]:checked`));if(ans.includes(null)){s.textContent='Answer all five questions, then submit.';return}
+let n=0,rev=[];Q.forEach((q,i)=>{const ok=+ans[i].value==q[2];ok?n++:rev.push(q[4]);$('#f'+i).className=ok?'good':'bad';$('#f'+i).textContent=(ok?'Correct. ':`Incorrect. Answer: ${q[1][q[2]]}. `)+q[3]});
+s.innerHTML=`<b>Score ${n}/5 (${n*20}%)</b><br>Correct: ${n}, incorrect: ${5-n}<br>${n==5?'Excellent mastery.':n>=3?'Good. Review the points below.':'Revisit the concept and trace the example again.'}${rev.length?'<br>Revise: '+rev.join(', '):''}`};
+$('#retry').onclick=()=>{$('#quiz').reset();$('#score').hidden=true;$$('#quiz p').forEach(p=>p.textContent='')};
+[['In-place sort','Sorts using O(1) extra memory.'],['Stable sort','Equal keys keep their original order.'],['Comparison formula','C(n) = n(n−1)/2'],['Loop invariant','First i positions hold the i smallest elements, sorted.']].forEach(([q,a])=>{const b=document.createElement('button');b.className='card flash';b.textContent=q;b.onclick=()=>b.textContent=b.textContent==q?a:q;$('#cards').append(b)});
+</script>
+<div id="bar"><button id="vb">Video mode</button><span id="num"></span></div>
+<script>
+const SC=[];
+$$('section').forEach(s=>{let g;[...s.children].forEach(e=>{if(!g||(e.tagName=='H3'&&g.children.length>1)){g=document.createElement('div');s.append(g);SC.push(g)}g.append(e)})});
+let n=0;
+function scene(i){n=Math.max(0,Math.min(SC.length-1,i));const s=SC[n].parentElement;V=s.id;
+SC.forEach((g,j)=>g.classList.toggle('off',j!=n));$$('section').forEach(x=>x.classList.toggle('off',x!=s));
+$('#num').textContent=`${n+1}/${SC.length}`;scrollTo({top:0,behavior:'instant'});spy()}
+function video(on){const b=document.body;b.classList.toggle('vid',on);b.classList.remove('clean');$('#vb').textContent=on?'Exit video mode':'Video mode';
+if(on){scene(0);document.documentElement.requestFullscreen?.().catch(()=>{})}else{const s=SC[n].parentElement;window.V='';$$('.off').forEach(e=>e.classList.remove('off'));$('#num').textContent='';s.scrollIntoView();if(document.fullscreenElement)document.exitFullscreen()}}
+$('#vb').onclick=e=>{e.target.blur();video(!document.body.classList.contains('vid'))};
+$$('.step').forEach((b,i)=>b.onclick=()=>{const s=$('#'+ids[i]);window.V?scene(SC.findIndex(g=>g.parentElement==s)):s.scrollIntoView()});
+addEventListener('keydown',e=>{if(!window.V||e.target.matches('input')||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();
+if(k=='arrowright'||k=='pagedown'){e.preventDefault();scene(n+1)}else if(k=='arrowleft'||k=='pageup'){e.preventDefault();scene(n-1)}
+else if(k=='s'){stop();move(1)}else if(k=='h')document.body.classList.toggle('clean');else if(k=='escape')video(false)});
+</script></body></html>
